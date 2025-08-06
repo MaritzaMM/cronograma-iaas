@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cronograma IAAS</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    h1 {
+      color: #0d6efd;
+      font-size: 2em;
+    }
+    #busqueda {
+      display: block;
+      margin: 0 auto 20px auto;
+      padding: 10px;
+      width: 90%;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1em;
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tablink {
+      background-color: #e9ecef;
+      border: none;
+      padding: 10px 20px;
+      margin: 4px;
+      font-size: 1em;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .tablink:hover,
+    .tablink.active {
+      background-color: #0d6efd;
+      color: white;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+    .semana-box {
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 16px;
+      width: 300px;
+      animation: fadeInUp 0.5s ease;
+    }
+    .semana-box h3 {
+      margin: 0 0 10px 0;
+      color: #198754;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .semana-box p {
+      margin: 4px 0;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button onclick="window.print()" style="float:right; padding:8px 14px; background-color:#198754; color:white; border:none; border-radius:6px; cursor:pointer;">
+      🖨️ Imprimir / Guardar PDF
+    </button>
+    <h1>Cronograma IAAS</h1>
+    <input type="text" id="busqueda" placeholder="🔍 Buscar semana o palabra clave...">
+  </header>
+  <div class="tabs">
+    <button class="tablink active" onclick="cambiarVista('todas')">Todas</button>
+    <button class="tablink" onclick="cambiarVista('certamen')">Certámenes</button>
+    <button class="tablink" onclick="cambiarVista('casos')">Análisis de Casos</button>
+  </div>
+  <div class="container" id="cronograma"></div>
+
+  <script>
+    const cronogramaIAAS = [
+      { semana: 0, fechas: "4 al 09 agosto", contenido: "Información general del curso" },
+      { semana: 1, fechas: "11 al 16 de agosto", contenido: "Inicio COIL" },
+      { semana: 2, fechas: "18 al 23 de agosto", contenido: "Clase activa participativa BOLIVIA" },
+      { semana: "3-4", fechas: "25 al 30 de agosto", contenido: "Trabajo audiovisual con COIL. Presentación: lunes 01 de septiembre" },
+      { semana: 5, fechas: "01 al 06 de septiembre", contenido: "Bioseguridad / Tarea (entrega lunes 08 septiembre)" },
+      { semana: 6, fechas: "08 al 13 de septiembre", contenido: "Técnica aséptica, antisépticos y desinfectantes / Revisión audiovisual / Evaluación en certamen" },
+      { semana: 7, fechas: "15 al 22 de septiembre", contenido: "Sin actividades - Descanso" },
+      { semana: 8, fechas: "22 al 27 de septiembre", contenido: "Microbiología en IAAS / Escuchar podcast / Evaluación en certamen" },
+      { semana: 9, fechas: "29 septiembre al 04 octubre", contenido: "1er Certamen" },
+      { semana: 10, fechas: "06 al 11 de octubre", contenido: "Manejo de brotes epidémicos / Tarea (entrega lunes 13 octubre)" },
+      { semana: 11, fechas: "13 al 18 de octubre", contenido: "Prevención de IAAS asociadas a patologías / Tarea (entrega lunes 20 octubre)" },
+      { semana: 12, fechas: "20 al 25 de octubre", contenido: "Simulación COVID / Revisión de video / Evaluación en certamen" },
+      { semana: 13, fechas: "27 al 30 de octubre", contenido: "2do Certamen" },
+      { semana: 14, fechas: "03 al 08 de noviembre", contenido: "Análisis de caso - ETAPA 1 / Tarea (entrega lunes 10 noviembre)" },
+      { semana: 15, fechas: "10 al 15 de noviembre", contenido: "Análisis de caso - ETAPA 2 / Tarea (entrega lunes 17 noviembre)" },
+      { semana: 16, fechas: "17 al 22 de noviembre", contenido: "Análisis de caso - ETAPA 3 / Tarea (entrega lunes 24 noviembre)" },
+      { semana: 17, fechas: "24 al 29 de noviembre", contenido: "Análisis de caso - ETAPA 4 / Tarea (entrega lunes 01 diciembre)" },
+      { semana: 18, fechas: "01 al 06 de diciembre", contenido: "Examen final / Presentación programa de intervención (entrega viernes 12 diciembre)" }
+    ];
+
+    function renderCronograma(filtro = "") {
+      const contenedor = document.getElementById("cronograma");
+      contenedor.innerHTML = "";
+      cronogramaIAAS.forEach(item => {
+        const texto = `semana ${item.semana} ${item.fechas} ${item.contenido}`.toLowerCase();
+        if (texto.includes(filtro.toLowerCase())) {
+          const div = document.createElement("div");
+          div.className = "semana-box";
+          div.innerHTML = `
+            <h3>🩺 Semana ${item.semana}</h3>
+            <p style="margin-top: 0.5em;">📆 <strong>Fechas:</strong> ${item.fechas}</p>
+            <p style="margin-top: 0.2em;">💬 <strong>Contenido:</strong> ${item.contenido}</p>
+          `;
+          contenedor.appendChild(div);
+        }
+      });
+    }
+
+    function cambiarVista(tipo) {
+      document.querySelectorAll(".tablink").forEach(btn => btn.classList.remove("active"));
+      event.target.classList.add("active");
+      let filtro = "";
+      if (tipo === "certamen") filtro = "certamen";
+      else if (tipo === "casos") filtro = "caso";
+      renderCronograma(filtro);
+    }
+
+    document.getElementById("busqueda").addEventListener("input", e => {
+      renderCronograma(e.target.value);
+    });
+
+    document.addEventListener("DOMContentLoaded", () => renderCronograma());
+  </script>
+</body>
+</html>
